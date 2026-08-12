@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工控自动化｜污水厂水厂自控系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        :root {
+            --main-blue:#004488;
+            --light-blue:#0066bb;
+            --gray:#f4f7fa;
+            --text:#333;
+        }
+        body{
+            color:var(--text);
+            background:#fff;
+        }
+        /*导航*/
+        header{
+            background:var(--main-blue);
+            position:sticky;
+            top:0;
+            z-index:99;
+        }
+        .nav-wrap{
+            max-width:1200px;
+            margin:0 auto;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:0 15px;
+        }
+        .logo{
+            color:#fff;
+            font-size:22px;
+            font-weight:bold;
+            padding:14px 0;
+        }
+        .nav-menu{
+            display:flex;
+        }
+        .nav-menu a{
+            color:#fff;
+            padding:18px 16px;
+            text-decoration:none;
+            display:block;
+        }
+        .nav-menu a:hover{
+            background:var(--light-blue);
+        }
+        .menu-btn{
+            display:none;
+            color:#fff;
+            font-size:26px;
+            padding:10px;
+        }
+        /*容器通用*/
+        .container{
+            max-width:1200px;
+            margin:0 auto;
+            padding:40px 15px;
+        }
+        .title{
+            text-align:center;
+            font-size:28px;
+            color:var(--main-blue);
+            margin-bottom:30px;
+        }
+        /*首页轮播 - 不裁剪，高度300px*/
+        .banner{
+            height:850px;
+            background:#000;
+            overflow:hidden;
+            position:relative;
+        }
+        .banner img{
+            width:100%;
+            height:100%;
+            object-fit:contain;
+            display:none;
+            position:absolute;
+            top:0;
+            left:0;
+        }
+        .banner img.active{
+            display:block;
+        }
+        /*轮播小圆点*/
+        .banner-dots{
+            position:absolute;
+            bottom:10px;
+            left:50%;
+            transform:translateX(-50%);
+            display:flex;
+            gap:8px;
+            z-index:10;
+        }
+        .banner-dots span{
+            width:10px;
+            height:10px;
+            border-radius:50%;
+            background:rgba(255,255,255,0.5);
+            cursor:pointer;
+            transition:background 0.3s;
+        }
+        .banner-dots span.active{
+            background:#fff;
+        }
+        /*区块*/
+        section{
+            display:none;
+        }
+        section.active{
+            display:block;
+        }
+        /*业务卡片*/
+        .business-list{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+            gap:24px;
+        }
+        .card{
+            border:1px solid #e2e8f0;
+            border-radius:6px;
+            overflow:hidden;
+        }
+        .card img{
+            width:100%;
+            height:180px;
+            object-fit:cover;
+            background:#ddd;
+        }
+        .card-body{
+            padding:16px;
+        }
+        /*图集画廊 带prev next翻页*/
+        .gallery-box{
+            max-width:800px;
+            margin:0 auto;
+            background:#000;
+            padding:10px;
+            border-radius:6px;
+        }
+        .gallery-img-wrap{
+            height:420px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        #galleryImg{
+            max-width:100%;
+            max-height:400px;
+        }
+        .gallery-btn{
+            display:flex;
+            justify-content:space-between;
+            margin-top:10px;
+        }
+        .gallery-btn button{
+            padding:8px 22px;
+            font-size:16px;
+            background:var(--light-blue);
+            color:white;
+            border:none;
+            border-radius:4px;
+            cursor:pointer;
+        }
+        .gallery-btn button:hover{
+            background:var(--main-blue);
+        }
+        /*新闻列表*/
+        .news-item{
+            padding:14px 0;
+            border-bottom:1px solid #eee;
+        }
+        /*联系我们*/
+        .contact-info p{
+            line-height:2.2;
+            font-size:17px;
+        }
+        .qrcode-box{
+            margin-top:20px;
+        }
+        .qrcode-box img{
+            width:140px;
+            height:140px;
+            background:#ddd;
+        }
+        /*页脚*/
+        footer{
+            background:#222;
+            color:#ccc;
+            padding:35px 15px;
+        }
+        .footer-wrap{
+            max-width:1200px;
+            margin:0 auto;
+        }
+        /*移动端适配*/
+        @media(max-width:768px){
+            .nav-menu{
+                position:absolute;
+                width:100%;
+                left:0;
+                top:54px;
+                background:var(--main-blue);
+                flex-direction:column;
+                display:none;
+            }
+            .nav-menu.show{
+                display:flex;
+            }
+            .menu-btn{
+                display:block;
+            }
+            .banner{
+                height:180px;
+            }
+            .gallery-img-wrap{
+                height:260px;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="nav-wrap">
+        <div class="logo">工控自动化工程</div>
+        <div class="menu-btn" id="menuBtn">☰</div>
+        <nav class="nav-menu" id="navMenu">
+            <a href="#home" data-target="home">首页</a>
+            <a href="#business" data-target="business">主营业务</a>
+            <a href="#cases" data-target="cases">成功案例</a>
+            <a href="#news" data-target="news">新闻资讯</a>
+            <a href="#about" data-target="about">关于我们</a>
+            <a href="#contact" data-target="contact">联系我们</a>
+        </nav>
+    </div>
+</header>
+
+<!--首页-->
+<section id="home" class="active">
+    <div class="banner" id="banner">
+        <img src="banner1.png" alt="污水厂水厂PLC自控DCS自动化系统" class="active">
+        <img src="banner2.png" alt="污水厂自控系统">
+        <img src="banner3.png" alt="水厂自动化">
+        <img src="banner4.png" alt="PLC DCS系统">
+        <div class="banner-dots" id="bannerDots">
+            <span class="active" data-idx="0"></span>
+            <span data-idx="1"></span>
+            <span data-idx="2"></span>
+            <span data-idx="3"></span>
+        </div>
+    </div>
+    <div class="container">
+        <h2 class="title">专注环保工控自动化解决方案</h2>
+        <p style="text-align:center;line-height:1.8;font-size:17px;">
+            污水厂自控系统、水厂自动化、泵站PLC控制、DCS控制系统、HMI组态监控、工艺自动化改造。
+        </p>
+    </div>
+</section>
+
+<!--主营业务-->
+<section id="business">
+    <div class="container">
+        <h2 class="title">主营业务</h2>
+        <div class="business-list">
+            <div class="card">
+                <img src="business1.png" alt="污水厂自控系统">
+                <div class="card-body">
+                    <h3>污水厂自控系统</h3>
+                    <p>SBR工艺、格栅、脱泥系统自动控制，中控HMI组态监控</p>
+                </div>
+            </div>
+            <div class="card">
+                <img src="business2.png" alt="水厂自动化">
+                <div class="card-body">
+                    <h3>水厂自动化</h3>
+                    <p>滤池自控、供水泵站、水质在线监控系统</p>
+                </div>
+            </div>
+            <div class="card">
+                <img src="business3.png" alt="PLC DCS">
+                <div class="card-body">
+                    <h3>PLC/DCS系统</h3>
+                    <p>西门子PLC成套，控制柜设计编程调试</p>
+                </div>
+            </div>
+            <div class="card">
+                <img src="business4.png" alt="泵站自动化">
+                <div class="card-body">
+                    <h3>泵站自动化</h3>
+                    <p>排水泵站、提升泵站远程监控改造</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!--成功案例｜图集prev/next翻页-->
+<section id="cases">
+    <div class="container">
+        <h2 class="title">成功案例图集</h2>
+        <div class="gallery-box">
+            <div class="gallery-img-wrap">
+                <img id="galleryImg" src="case1.png" alt="案例图片">
+            </div>
+            <div class="gallery-btn">
+                <button id="prevBtn">上一页 prev</button>
+                <button id="nextBtn">下一页 next</button>
+            </div>
+            <div style="color:#fff;text-align:center;margin-top:8px">
+                <span id="galleryIndex">1 / 6</span>
+            </div>
+        </div>
+        <div style="margin-top:40px;">
+            <p>图集图片列表位置：HMI监控界面、PLC设备3D图、污水处理工艺流程图、现场控制柜实拍</p>
+        </div>
+    </div>
+</section>
+
+<!--新闻资讯-->
+<section id="news">
+    <div class="container">
+        <h2 class="title">新闻资讯</h2>
+        <div class="news-item">
+            <h3>污水厂自控系统基本组成</h3>
+            <p>PLC控制柜、传感器仪表、HMI组态软件、中控上位机、通讯网络</p>
+        </div>
+        <div class="news-item">
+            <h3>水厂滤池自动化控制要点</h3>
+            <p>滤池反冲洗时序逻辑，阀门、风机联动自动控制</p>
+        </div>
+        <div class="news-item">
+            <h3>西门子PLC在环保项目选型建议</h3>
+            <p>中小型污水厂S7‑1200，大型项目S7‑1500方案参考</p>
+        </div>
+    </div>
+</section>
+
+<!--关于我们-->
+<section id="about">
+    <div class="container">
+        <h2 class="title">关于我们</h2>
+        <p style="line-height:2;font-size:17px;">
+            专业从事环保工控自动化工程，承接污水厂、自来水厂、泵站自动化成套项目；包含电气方案设计、PLC编程调试、上位机组态、现场安装调试一站式服务。
+        </p>
+    </div>
+</section>
+
+<!--联系我们-->
+<section id="contact">
+    <div class="container">
+        <h2 class="title">联系我们</h2>
+        <div class="contact-info">
+            <p>📞 联系电话：134‑8890‑7207</p>
+            <p>💬 QQ：398154167</p>
+            <p>📧 邮箱：398154167@qq.com</p>
+            <p>📍 地址：成都市</p>
+            <div class="qrcode-box">
+                <p>微信二维码：</p>
+                <img src="qrcode.png" alt="微信二维码">
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-wrap">
+        <p>工控自动化工程 © 版权所有</p>
+        <p>电话：134‑8890‑7207 | QQ：398154167 | 邮箱：398154167@qq.com</p>
+    </div>
+</footer>
+
+<script>
+//导航切换页面
+const navLinks=document.querySelectorAll('.nav-menu a');
+const sections=document.querySelectorAll('section');
+navLinks.forEach(link=>{
+    link.addEventListener('click',e=>{
+        e.preventDefault();
+        const targetId=link.getAttribute('data-target');
+        sections.forEach(s=>s.classList.remove('active'));
+        document.getElementById(targetId).classList.add('active');
+        document.getElementById('navMenu').classList.remove('show');
+    })
+})
+//移动端菜单
+document.getElementById('menuBtn').addEventListener('click',()=>{
+    document.getElementById('navMenu').classList.toggle('show');
+})
+
+// ===== 首页轮播图自动切换 =====
+const bannerImgs = document.querySelectorAll('#banner img');
+const bannerDots = document.querySelectorAll('#banner-dots span');
+let bannerIdx = 0;
+const bannerTotal = bannerImgs.length;
+
+function switchBanner(idx) {
+    bannerImgs.forEach((img, i) => {
+        img.classList.toggle('active', i === idx);
+    });
+    bannerDots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === idx);
+    });
+    bannerIdx = idx;
+}
+
+// 自动轮播，每3秒换一张
+setInterval(() => {
+    bannerIdx = (bannerIdx + 1) % bannerTotal;
+    switchBanner(bannerIdx);
+}, 3000);
+
+// 点击小圆点切换
+bannerDots.forEach(dot => {
+    dot.addEventListener('click', () => {
+        switchBanner(parseInt(dot.getAttribute('data-idx')));
+    });
+});
+
+//案例图集翻页功能
+const galleryImages=[
+    "case1.png",//0 HMI界面
+    "case2.png",//1 PLC设备3D图
+    "case3.png",//2 污水处理工艺流程图
+    "case4.png",//3 控制柜现场实拍
+    "case5.png",//4 水厂滤池画面
+    "case6.png" //5 泵站自控
+];
+let current=0;
+const gImg=document.getElementById('galleryImg');
+const gIndex=document.getElementById('galleryIndex');
+function renderGallery(){
+    gImg.src=galleryImages[current];
+    gIndex.innerText=(current+1)+" / "+galleryImages.length;
+}
+document.getElementById('prevBtn').addEventListener('click',()=>{
+    current--;
+    if(current<0) current=galleryImages.length-1;
+    renderGallery();
+})
+document.getElementById('nextBtn').addEventListener('click',()=>{
+    current++;
+    if(current>=galleryImages.length) current=0;
+    renderGallery();
+})
+renderGallery();
+</script>
+</body>
+</html>
